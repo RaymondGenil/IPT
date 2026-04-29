@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raymond's Sole | Premium Nike Collection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        [x-cloak] { display: none !important; }
+        html { scroll-behavior: smooth; }
+        
+        /* Custom Scrollbar for Cart */
+        .custom-scroll::-webkit-scrollbar { width: 6px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+        
+        /* Utility */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50" x-data="{ 
+    activeCategory: 'All', 
+    isCartOpen: false,
+    cartItems: [],
+    categories: ['All', 'Sports Shoes', 'Casual Shoes', 'Basketball Shoes', 'Slides'],
+    products: [
+        { id: 1, name: 'Nike Air Jordan 1 Red', category: 'Basketball Shoes', price: 179.99, image: 'https://images.unsplash.com/photo-1552346154-21d32810aba3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 2, name: 'Nike Air Jordan Classic', category: 'Basketball Shoes', price: 169.99, image: 'https://images.unsplash.com/photo-1552346053-c33aa8b3d665?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 3, name: 'Nike Air Jordan OG', category: 'Sports Shoes', price: 189.99, image: 'https://images.unsplash.com/photo-1552346318-f82ee4ffa2d4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 4, name: 'Nike Air Jordan High Red', category: 'Basketball Shoes', price: 199.99, image: 'https://images.unsplash.com/photo-1552346210-57dc21545e80?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 5, name: 'Nike Air Jordan Retro', category: 'Sports Shoes', price: 174.99, image: 'https://images.unsplash.com/photo-1552346094-f0742e13b3b8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 6, name: 'Nike Air Force 1 High', category: 'Casual Shoes', price: 149.99, image: 'https://images.unsplash.com/photo-1613740105081-e88271c0211f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 7, name: 'Nike Air Jordan Premium', category: 'Sports Shoes', price: 184.99, image: 'https://images.unsplash.com/photo-1552346210-468fb42f5e5b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 8, name: 'Nike Air Max Blue Yellow', category: 'Casual Shoes', price: 159.99, image: 'https://images.unsplash.com/photo-1761575074211-c58a7f782432?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 9, name: 'Nike Court Vision Blue', category: 'Basketball Shoes', price: 144.99, image: 'https://images.unsplash.com/photo-1635770997862-2b93a75f4856?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 10, name: 'Nike Dunk Low White', category: 'Basketball Shoes', price: 154.99, image: 'https://images.unsplash.com/photo-1609864810404-654508b3ec47?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 11, name: 'Nike Air Basketball Elite', category: 'Basketball Shoes', price: 209.99, image: 'https://images.unsplash.com/photo-1728637690618-6f3fc7d7d015?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 12, name: 'Nike Blazer Black White', category: 'Basketball Shoes', price: 164.99, image: 'https://images.unsplash.com/photo-1605408499391-6368c628ef42?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 13, name: 'Nike Dunk High Pink', category: 'Basketball Shoes', price: 174.99, image: 'https://images.unsplash.com/photo-1592771404380-467f535c7c4f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 14, name: 'Nike Cortez White', category: 'Casual Shoes', price: 129.99, image: 'https://images.unsplash.com/photo-1776447381592-116c74c4845a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 15, name: 'Nike Waffle One Blue', category: 'Casual Shoes', price: 139.99, image: 'https://images.unsplash.com/photo-1771444503292-e8784a22e553?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 16, name: 'Nike Air Force 1 07', category: 'Casual Shoes', price: 119.99, image: 'https://images.unsplash.com/photo-1565021861162-e2a8c7e817e6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 18, name: 'Nike Pegasus 40 Gray', category: 'Casual Shoes', price: 144.99, image: 'https://images.unsplash.com/photo-1771711381792-2f03ea850c6b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 19, name: 'Nike React Vision', category: 'Casual Shoes', price: 124.99, image: 'https://images.unsplash.com/photo-1715191924703-fe5c5fe9d25d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 20, name: 'Nike Air Max 97 White', category: 'Casual Shoes', price: 169.99, image: 'https://images.unsplash.com/photo-1771534103675-f36233daa8b5?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 21, name: 'Nike Air Force 1 Red', category: 'Casual Shoes', price: 129.99, image: 'https://images.unsplash.com/photo-1771726588700-e3baad15ae16?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 22, name: 'Nike Court Legacy Canvas', category: 'Casual Shoes', price: 109.99, image: 'https://images.unsplash.com/photo-1771448802232-24721fe6b674?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 23, name: 'Nike Benassi Slides Red', category: 'Slides', price: 34.99, image: 'https://images.unsplash.com/photo-1648109655799-8650ac729e1a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 24, name: 'Nike Victori One Slides', category: 'Slides', price: 29.99, image: 'https://images.unsplash.com/photo-1657627713076-9667ba9aa5dc?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' },
+        { id: 25, name: 'Nike Offcourt Slides Black', category: 'Slides', price: 39.99, image: 'https://images.unsplash.com/photo-1639401226901-362b0438d5b6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=600' }
+    ],
+    get filteredProducts() {
+        if (this.activeCategory === 'All') return this.products;
+        return this.products.filter(p => p.category === this.activeCategory);
+    },
+    addToCart(product) {
+        this.cartItems.push({...product, cartId: Date.now()});
+    },
+    removeFromCart(id) {
+        this.cartItems = this.cartItems.filter(item => item.cartId !== id);
+    },
+    get cartTotal() {
+        return this.cartItems.reduce((sum, item) => sum + item.price, 0).toFixed(2);
+    },
+    scrollToSection(id) {
+        const el = document.getElementById(id);
+        if (el) {
+            const offset = 80; // Compensate for sticky header
+            const bodyRect = document.body.getBoundingClientRect().top;
+            const elementRect = el.getBoundingClientRect().top;
+            const elementPosition = elementRect - bodyRect;
+            const offsetPosition = elementPosition - offset;
+
+            window.scrollTo({
+                top: offsetPosition,
+                behavior: 'smooth'
+            });
+        }
+    }
+}">
+
+    <header class="bg-black text-white py-4 px-6 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3 cursor-pointer" @click="window.scrollTo({top: 0, behavior: 'smooth'})">
+                <div class="bg-white text-black p-2 rounded-lg">
+                    <svg class="w-8 h-8" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2l3.5 7 7.5 1-5.5 5.5 1.5 7.5-6.5-4-6.5 4 1.5-7.5L2 10l7.5-1L12 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">RAYMOND'S SOLE</h1>
+                    <p class="text-xs text-gray-400 font-medium">Premium Nike Collection</p>
+                </div>
+            </div>
+            
+            <nav class="flex items-center gap-8">
+                <button @click="scrollToSection('shop-section')" class="hidden md:block hover:text-orange-500 transition font-bold uppercase text-sm tracking-widest">Shop</button>
+                <button @click="scrollToSection('about-section')" class="hidden md:block hover:text-orange-500 transition font-bold uppercase text-sm tracking-widest">About</button>
+                
+                <button @click="isCartOpen = true" class="relative hover:bg-white/10 transition p-2 rounded-full">
+                    <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                    <template x-if="cartItems.length > 0">
+                        <span x-text="cartItems.length" class="absolute -top-1 -right-1 bg-orange-600 text-white text-[10px] rounded-full w-5 h-5 flex items-center justify-center font-black shadow-md border-2 border-black"></span>
+                    </template>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <div x-cloak x-show="isCartOpen" class="fixed inset-0 z-[100] overflow-hidden">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity" 
+             x-show="isCartOpen" 
+             x-transition:enter="ease-out duration-300"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="ease-in duration-200"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             @click="isCartOpen = false"></div>
+        
+        <div class="absolute inset-y-0 right-0 max-w-full flex">
+            <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col" 
+                 x-show="isCartOpen"
+                 x-transition:enter="transform transition ease-in-out duration-500"
+                 x-transition:enter-start="translate-x-full"
+                 x-transition:enter-end="translate-x-0"
+                 x-transition:leave="transform transition ease-in-out duration-500"
+                 x-transition:leave-start="translate-x-0"
+                 x-transition:leave-end="translate-x-full">
+                
+                <div class="p-6 border-b flex items-center justify-between bg-black text-white">
+                    <h2 class="text-xl font-black italic tracking-tighter uppercase">My Cart</h2>
+                    <button @click="isCartOpen = false" class="p-2 hover:bg-white/10 rounded-full transition">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+
+                <div class="flex-1 overflow-y-auto p-6 custom-scroll">
+                    <template x-if="cartItems.length === 0">
+                        <div class="text-center py-24">
+                            <i data-lucide="shopping-bag" class="w-20 h-20 mx-auto text-gray-200 mb-4"></i>
+                            <p class="text-gray-400 font-bold uppercase tracking-widest text-sm">Your bag is empty</p>
+                            <button @click="isCartOpen = false" class="mt-6 text-black border-b-2 border-black font-black text-sm uppercase">Shop Now</button>
+                        </div>
+                    </template>
+                    
+                    <div class="space-y-6">
+                        <template x-for="item in cartItems" :key="item.cartId">
+                            <div class="flex gap-4 items-center bg-gray-50 p-4 rounded-2xl border border-gray-100 shadow-sm">
+                                <img :src="item.image" class="w-24 h-24 object-cover rounded-xl bg-white p-1">
+                                <div class="flex-1">
+                                    <h4 class="font-black text-gray-900 text-sm uppercase leading-tight" x-text="item.name"></h4>
+                                    <p class="text-[10px] text-orange-600 font-black uppercase mt-1 tracking-tighter" x-text="item.category"></p>
+                                    <p class="font-black text-xl mt-2" x-text="'$' + item.price"></p>
+                                </div>
+                                <button @click="removeFromCart(item.cartId)" class="text-gray-300 hover:text-red-500 transition-colors">
+                                    <i data-lucide="trash-2" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <div class="p-8 border-t bg-white" x-show="cartItems.length > 0">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="text-gray-400 font-bold uppercase text-xs tracking-widest">Estimated Total</span>
+                        <span class="text-3xl font-black text-gray-900" x-text="'$' + cartTotal"></span>
+                    </div>
+                    <button class="w-full bg-black text-white py-5 rounded-2xl font-black text-lg uppercase tracking-tighter hover:bg-gray-800 transition transform active:scale-95 shadow-xl">
+                        Checkout Now
+                    </button>
+                    <p class="text-center text-[10px] text-gray-400 mt-4 uppercase font-bold tracking-widest">Free shipping & 30-day returns</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="relative bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white py-32 px-6 overflow-hidden">
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wNSI+PHBhdGggZD0iTTM2IDE0YzAtMi4yMS0xLjc5LTQtNC00cy00IDEuNzktNCA0IDEuNzkgNCA0IDQgNC0xLjc5IDQtNHptMCAyOGMwLTIuMjEtMS43OS00LTQtNHMtNCAxLjc5LTQgNCAxLjc5IDQgNCA0IDQtMS43OSA0LTR6bS0yOCAwYzAtMi4yMS0xLjc5LTQtNC00cy00IDEuNzktNCA0IDEuNzkgNCA0IDQgNC0xLjc5IDQtNHptMC0yOGMwLTIuMjEtMS43OS00LTQtNHMtNCAxLjc5LTQgNCAxLjc5IDQgNCA0IDQtMS43OSA0LTR6Ii8+PC9nPjwvZz48L3N2Zz4=')] opacity-30"></div>
+        <div class="max-w-7xl mx-auto text-center relative z-10">
+            <h1 class="text-6xl md:text-8xl font-black mb-8 bg-gradient-to-r from-white via-gray-200 to-gray-500 bg-clip-text text-transparent italic tracking-tighter uppercase leading-none">
+                Own Your<br>Path.
+            </h1>
+            <p class="text-xl md:text-2xl mb-12 text-gray-300 max-w-2xl mx-auto font-light">
+                Discover the latest premium Nike performance and lifestyle footwear.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                <button @click="scrollToSection('shop-section')" class="bg-white text-black px-12 py-5 rounded-full font-black uppercase text-sm tracking-widest hover:bg-gray-100 transition transform hover:scale-105 shadow-2xl">
+                    Explore Shop
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <section id="shop-section" class="bg-white shadow-md sticky top-[80px] z-40 border-b border-gray-100">
+        <div class="max-w-7xl mx-auto px-6 py-5">
+            <div class="flex gap-4 overflow-x-auto no-scrollbar">
+                <template x-for="category in categories" :key="category">
+                    <button 
+                        @click="activeCategory = category"
+                        x-text="category"
+                        :class="activeCategory === category ? 'bg-black text-white shadow-xl scale-105' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'"
+                        class="px-8 py-3 rounded-full whitespace-nowrap transition-all font-black uppercase text-[10px] tracking-widest"
+                    ></button>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-6 py-16">
+        <div class="mb-12">
+            <h2 class="text-5xl font-black text-gray-900 tracking-tighter italic uppercase" x-text="activeCategory"></h2>
+            <div class="h-2 w-24 bg-orange-600 mt-2"></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+            <template x-for="product in filteredProducts" :key="product.id">
+                <div class="group bg-white rounded-[2rem] shadow-sm border border-gray-100 overflow-hidden hover:shadow-2xl transition-all duration-500">
+                    <div class="relative aspect-square overflow-hidden bg-gray-100">
+                        <img :src="product.image" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                        <div class="absolute inset-0 bg-black/5 opacity-0 group-hover:opacity-100 transition duration-300"></div>
+                    </div>
+                    <div class="p-8">
+                        <p class="text-[10px] font-black text-orange-600 uppercase tracking-[0.2em] mb-2" x-text="product.category"></p>
+                        <h3 class="font-bold text-gray-900 leading-tight mb-6 h-12 line-clamp-2 uppercase" x-text="product.name"></h3>
+                        <div class="flex items-center justify-between mt-auto">
+                            <span class="text-3xl font-black text-gray-900" x-text="'$' + product.price"></span>
+                            <button @click="addToCart(product)" class="bg-black text-white p-4 rounded-2xl hover:bg-orange-600 transition-all transform active:scale-90 shadow-lg">
+                                <i data-lucide="plus" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </section>
+
+    <section id="about-section" class="bg-white py-32 px-6 border-t border-gray-100 overflow-hidden">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-24 items-center">
+            <div class="relative">
+                <div class="absolute -top-10 -left-10 w-40 h-40 bg-orange-100 rounded-full blur-3xl opacity-50"></div>
+                <h2 class="text-6xl font-black italic tracking-tighter mb-8 leading-[0.9]">CRAFTED FOR<br><span class="text-orange-600">VICTORY.</span></h2>
+                <p class="text-gray-500 text-lg leading-relaxed mb-10 font-medium">
+                    At Raymond's Sole, we don't just sell shoes; we provide the gear for your next journey. Our collection is hand-picked to ensure every pair meets the highest standards of performance and street-ready style.
+                </p>
+                <div class="grid grid-cols-2 gap-10">
+                    <div>
+                        <p class="text-4xl font-black italic">100%</p>
+                        <p class="text-[10px] text-gray-400 uppercase font-black tracking-[0.2em] mt-1">Verified Authentic</p>
+                    </div>
+                    <div>
+                        <p class="text-4xl font-black italic">FAST</p>
+                        <p class="text-[10px] text-gray-400 uppercase font-black tracking-[0.2em] mt-1">Global Shipping</p>
+                    </div>
+                </div>
+            </div>
+            <div class="relative group">
+                <div class="absolute inset-0 bg-black rounded-[3rem] rotate-3 group-hover:rotate-0 transition duration-500"></div>
+                <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=800" class="relative rounded-[3rem] shadow-2xl -rotate-3 group-hover:rotate-0 transition duration-500 object-cover h-[500px] w-full">
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-black text-white py-24 px-6 border-t border-white/5">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-16">
+            <div class="col-span-1 md:col-span-2">
+                <h2 class="text-4xl font-black italic tracking-tighter mb-8 uppercase">Raymond's Sole</h2>
+                <p class="text-gray-500 max-w-sm leading-relaxed mb-10 font-medium italic">
+                    The intersection of performance and lifestyle. Elevate your rotation with premium drops.
+                </p>
+                <div class="flex gap-6">
+                    <div class="w-12 h-12 border border-white/10 rounded-full flex items-center justify-center hover:bg-white hover:text-black transition cursor-pointer"><i data-lucide="instagram" class="w-5 h-5"></i></div>
+                    <div class="w-12 h-12 border border-white/10 rounded-full flex items-center justify-center hover:bg-white hover:text-black transition cursor-pointer"><i data-lucide="twitter" class="w-5 h-5"></i></div>
+                </div>
+            </div>
+            <div>
+                <h4 class="font-black mb-8 text-xs uppercase tracking-[0.3em]">Directory</h4>
+                <ul class="space-y-4 text-gray-500 font-bold text-sm uppercase">
+                    <li @click="scrollToSection('shop-section')" class="hover:text-white transition cursor-pointer">Shop All</li>
+                    <li @click="scrollToSection('about-section')" class="hover:text-white transition cursor-pointer">Our Brand</li>
+                    <li class="hover:text-white transition cursor-pointer">Contact</li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-black mb-8 text-xs uppercase tracking-[0.3em]">Help</h4>
+                <ul class="space-y-4 text-gray-500 font-bold text-sm uppercase">
+                    <li class="hover:text-white transition cursor-pointer">Shipping</li>
+                    <li class="hover:text-white transition cursor-pointer">Returns</li>
+                    <li class="hover:text-white transition cursor-pointer">FAQ</li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-24 pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-gray-600 text-[10px] font-black tracking-widest uppercase gap-8">
+            <p>© 2026 RAYMOND'S SOLE. ALL RIGHTS RESERVED.</p>
+            <div class="flex gap-10">
+                <span>Privacy</span>
+                <span>Terms</span>
+                <span>Accessibility</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Init Icons
+        lucide.createIcons();
+
+        // Icon fix for dynamic content (Alpine)
+        document.addEventListener('alpine:initialized', () => {
+            Alpine.effect(() => {
+                setTimeout(() => lucide.createIcons(), 20);
+            });
+        });
+    </script>
+</body>
+</html>
